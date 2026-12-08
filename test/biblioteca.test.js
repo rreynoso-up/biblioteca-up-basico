@@ -50,3 +50,9 @@ test('devolver el mismo día no genera multa', () => {
 test('obtener un ISBN inexistente lanza error', () => {
   assert.throws(() => nuevaBiblioteca().obtener('0000000000000'));
 });
+
+test('#2 el error de libro no encontrado incluye el ISBN', () => {
+  assert.throws(() => nuevaBiblioteca().obtener('123'), {
+    message: 'Libro no encontrado: 123',
+  });
+});

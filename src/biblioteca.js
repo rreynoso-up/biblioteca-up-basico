@@ -45,7 +45,7 @@ export class Biblioteca {
   obtener(isbn) {
     const libro = this.repo.buscarLibro(isbn);
     if (!libro) {
-      throw new Error('Libro no encontrado');
+      throw new Error(`Libro no encontrado: ${isbn}`);
     }
     return libro;
   }
