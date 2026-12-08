@@ -14,6 +14,11 @@ export function diasDeAtraso(fechaPrestamo, fechaDevolucion, diasPermitidos = DI
   return Math.max(0, dias - diasPermitidos);
 }
 
+/** Pasa a minúsculas y quita acentos, para comparar textos: 'Páramo' → 'paramo'. */
+function normalizar(texto) {
+  return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
 export function calcularMulta(fechaPrestamo, fechaDevolucion) {
   return diasDeAtraso(fechaPrestamo, fechaDevolucion) * MULTA_POR_DIA;
 }
@@ -33,7 +38,8 @@ export class Biblioteca {
   }
 
   buscarPorTitulo(texto) {
-    return this.listar().filter((libro) => libro.titulo.includes(texto));
+    const buscado = normalizar(texto);
+    return this.listar().filter((libro) => normalizar(libro.titulo).includes(buscado));
   }
 
   obtener(isbn) {

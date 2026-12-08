@@ -16,6 +16,18 @@ test('busca libros por título', () => {
   assert.equal(resultado[0].autor, 'Juan Rulfo');
 });
 
+test('#1 busca por título sin importar mayúsculas', () => {
+  const resultado = nuevaBiblioteca().buscarPorTitulo('pedro');
+  assert.equal(resultado.length, 1);
+  assert.equal(resultado[0].titulo, 'Pedro Páramo');
+});
+
+test('#1 busca por título sin importar acentos', () => {
+  const resultado = nuevaBiblioteca().buscarPorTitulo('paramo');
+  assert.equal(resultado.length, 1);
+  assert.equal(resultado[0].titulo, 'Pedro Páramo');
+});
+
 test('un libro prestado deja de estar disponible', () => {
   const biblioteca = nuevaBiblioteca();
   const total = biblioteca.disponibles().length;
