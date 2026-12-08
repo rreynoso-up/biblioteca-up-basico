@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { Biblioteca } from '../biblioteca.js';
 
 const PAGINA = new URL('./index.html', import.meta.url);
+const MS_POR_DIA = 1000 * 60 * 60 * 24;
 
 function enviar(res, estado, datos) {
   res.writeHead(estado, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -44,7 +45,22 @@ export function crearServidor(biblioteca = new Biblioteca()) {
         return enviar(res, 200, biblioteca.obtener(decodeURIComponent(porIsbn[1])));
       }
 
-      enviar(res, 404, { error: `No existe ${req.method} ${ruta}` });
+      // Prestar: { isbn, usuario }
+      if (req.method === 'POST' && ruta === '/api/prestamos') {
+        const { isbn, usuario } = await leerCuerpo(req);
+        if (!usuario) throw new Error('Escribe el correo del usuario');
+        return enviar(res, 201, biblioteca.prestar(isbn, usuario));
+      }
+
+      // Devolver: { isbn, dias } — dias simula una devolución tantos días después de hoy
+      if (req.method === 'POST' && ruta === '/api/devoluciones') {
+        const { isbn, dias = 0 } = await leerCuerpo(req);
+        const n = Number(dias);
+        if (!Number.isInteger(n) || n < 0) throw new Error(`Días inválidos: ${dias}`);
+        return enviar(res, 200, biblioteca.devolver(isbn, new Date(Date.now() + n * MS_POR_DIA)));
+      }
+
+      enviar(res, 404,{ error: `No existe ${req.method} ${ruta}` });
     } catch (error) {
       enviar(res, 400, { error: error.message });
     }

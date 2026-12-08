@@ -68,6 +68,14 @@
   <!-- Columna lateral: paneles -->
   <div class="columna">
     <section>
+      <h2>Préstamos</h2>
+      <div class="fila">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" type="email" placeholder="correo@up.edu.mx" style="flex:1">
+      </div>
+      <p class="nota">Usa «Prestar» en el catálogo. Para devolver, escribe los días después del préstamo (más de 7 genera multa) y usa «Devolver».</p>
+    </section>
+    <section>
       <h2>Buscar por ISBN</h2>
       <div class="fila">
         <input id="isbn" placeholder="ISBN (prueba: 123)" style="flex:1">
@@ -111,7 +119,48 @@
     return td;
   };
 
-  // Dibuja la tabla del catálogo. La última columna (acciones) está vacía por ahora.
+  const boton = (texto, alHacerClic) => {
+    const b = document.createElement('button');
+    b.textContent = texto;
+    b.onclick = alHacerClic;
+    return b;
+  };
+
+  // Botones de la última columna: Prestar si está disponible; días + Devolver si está prestado.
+  function accionesDe(libro) {
+    if (!libro.prestado) {
+      return [boton('Prestar', () => prestar(libro))];
+    }
+    const dias = document.createElement('input');
+    dias.type = 'number';
+    dias.min = '0';
+    dias.value = '0';
+    dias.title = 'días después del préstamo';
+    dias.setAttribute('aria-label', 'días después del préstamo');
+    const etiqueta = document.createElement('span');
+    etiqueta.className = 'nota';
+    etiqueta.textContent = 'días';
+    return [dias, etiqueta, boton('Devolver', () => devolver(libro, dias.value))];
+  }
+
+  async function prestar(libro) {
+    try {
+      const usuario = $('usuario').value.trim();
+      await api('POST', '/api/prestamos', { isbn: libro.isbn, usuario });
+      avisar(`«${libro.titulo}» prestado a ${usuario}`);
+      await cargarLibros($('q').value.trim());
+    } catch (e) { avisar(e.message, true); }
+  }
+
+  async function devolver(libro, dias) {
+    try {
+      const { multa } = await api('POST', '/api/devoluciones', { isbn: libro.isbn, dias: Number(dias) });
+      avisar(`«${libro.titulo}» devuelto. Multa: $${multa}`);
+      await cargarLibros($('q').value.trim());
+    } catch (e) { avisar(e.message, true); }
+  }
+
+  // Dibuja la tabla del catálogo.
   async function cargarLibros(q = '') {
     try {
       const libros = await api('GET', '/api/libros' + (q ? '?q=' + encodeURIComponent(q) : ''));
@@ -125,7 +174,10 @@
         const estado = document.createElement('td');
         estado.innerHTML = `<span class="estado ${libro.prestado ? 'prestado' : 'disponible'}">${libro.prestado ? 'prestado' : 'disponible'}</span>`;
         const acciones = document.createElement('td');
-        acciones.className = 'acciones';
+        const contenedor = document.createElement('div');
+        contenedor.className = 'acciones';
+        contenedor.append(...accionesDe(libro));
+        acciones.append(contenedor);
         tr.append(celda(libro.isbn, 'isbn'), celda(libro.titulo), celda(libro.autor), estado, acciones);
         cuerpo.append(tr);
       }
