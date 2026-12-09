@@ -64,6 +64,14 @@ export class Biblioteca {
     return this.repo.crearPrestamo({ isbn, usuario, fecha });
   }
 
+  /** Préstamos activos (sin devolver) de un usuario, con el título de cada libro. */
+  prestamosDe(usuario) {
+    return this.repo.prestamosActivosDe(usuario).map((prestamo) => ({
+      ...prestamo,
+      titulo: this.repo.buscarLibro(prestamo.isbn)?.titulo,
+    }));
+  }
+
   devolver(isbn, fecha = new Date()) {
     const prestamo = this.repo.prestamoActivo(isbn);
     if (!prestamo) {

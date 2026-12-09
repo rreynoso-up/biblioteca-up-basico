@@ -33,6 +33,16 @@ test('#3 GET /api/libros?autor= busca por autor', () =>
     assert.deepEqual(datos.map((libro) => libro.titulo), ['Ficciones']);
   }));
 
+test('#7 GET /api/usuarios/<correo>/prestamos da sus préstamos activos', () =>
+  conServidor(async (llamar) => {
+    await llamar('POST', '/api/prestamos', { isbn: ISBN, usuario: 'ana@up.edu.mx' });
+    const { estado, datos } = await llamar('GET', `/api/usuarios/${encodeURIComponent('ana@up.edu.mx')}/prestamos`);
+    assert.equal(estado, 200);
+    assert.equal(datos.length, 1);
+    assert.equal(datos[0].titulo, 'Pedro Páramo');
+    assert.ok(datos[0].fecha);
+  }));
+
 test('#6 POST /api/prestamos presta el libro', () =>
   conServidor(async (llamar) => {
     const { estado } = await llamar('POST', '/api/prestamos', { isbn: ISBN, usuario: 'ana@up.edu.mx' });

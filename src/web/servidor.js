@@ -47,6 +47,12 @@ export function crearServidor(biblioteca = new Biblioteca()) {
         return enviar(res, 200, biblioteca.obtener(decodeURIComponent(porIsbn[1])));
       }
 
+      // Préstamos activos de un usuario
+      const porUsuario = ruta.match(/^\/api\/usuarios\/([^/]+)\/prestamos$/);
+      if (req.method === 'GET' && porUsuario) {
+        return enviar(res, 200, biblioteca.prestamosDe(decodeURIComponent(porUsuario[1])));
+      }
+
       // Prestar: { isbn, usuario }
       if (req.method === 'POST' && ruta === '/api/prestamos') {
         const { isbn, usuario } = await leerCuerpo(req);

@@ -80,6 +80,17 @@
       <p class="nota">Usa «Prestar» en el catálogo. Para devolver, escribe los días después del préstamo (más de 7 genera multa) y usa «Devolver».</p>
     </section>
     <section>
+      <h2>Préstamos de un usuario</h2>
+      <div class="fila">
+        <input id="correo" type="email" placeholder="correo@up.edu.mx" style="flex:1">
+        <button id="verPrestamos">Ver</button>
+      </div>
+      <table>
+        <thead><tr><th>Título</th><th>Fecha</th></tr></thead>
+        <tbody id="prestamos"><tr><td colspan="2" class="vacio">Escribe un correo y presiona «Ver».</td></tr></tbody>
+      </table>
+    </section>
+    <section>
       <h2>Buscar por ISBN</h2>
       <div class="fila">
         <input id="isbn" placeholder="ISBN (prueba: 123)" style="flex:1">
@@ -197,6 +208,25 @@
     } catch (e) { avisar(e.message, true); }
   }
 
+  // Panel «Préstamos de un usuario»: título y fecha de cada préstamo activo.
+  async function verPrestamos() {
+    const correo = $('correo').value.trim();
+    if (!correo) return avisar('Escribe el correo del usuario', true);
+    try {
+      const prestamos = await api('GET', `/api/usuarios/${encodeURIComponent(correo)}/prestamos`);
+      const cuerpo = $('prestamos');
+      cuerpo.replaceChildren();
+      if (prestamos.length === 0) {
+        cuerpo.innerHTML = '<tr><td colspan="2" class="vacio">Sin préstamos activos.</td></tr>';
+      }
+      for (const p of prestamos) {
+        const tr = document.createElement('tr');
+        tr.append(celda(p.titulo), celda(new Date(p.fecha).toLocaleDateString('es-MX')));
+        cuerpo.append(tr);
+      }
+    } catch (e) { avisar(e.message, true); }
+  }
+
   async function verIsbn() {
     const isbn = $('isbn').value.trim();
     if (!isbn) return;
@@ -213,6 +243,8 @@
   $('buscarAutor').onclick = () => buscarPor('autor', $('autor').value.trim());
   $('autor').onkeydown = (e) => { if (e.key === 'Enter') buscarPor('autor', $('autor').value.trim()); };
   $('todos').onclick = () => { $('q').value = ''; buscarPor('q', ''); };
+  $('verPrestamos').onclick = verPrestamos;
+  $('correo').onkeydown = (e) => { if (e.key === 'Enter') verPrestamos(); };
   $('verIsbn').onclick = verIsbn;
   $('isbn').onkeydown = (e) => { if (e.key === 'Enter') verIsbn(); };
   cargarLibros();

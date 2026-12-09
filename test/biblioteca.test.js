@@ -49,6 +49,20 @@ test('#5 prestar un libro ya prestado lanza error con el ISBN', () => {
   });
 });
 
+test('#7 prestamosDe da los préstamos activos del usuario con título y fecha', () => {
+  const biblioteca = nuevaBiblioteca();
+  const fecha = new Date('2026-11-10T10:00:00');
+  biblioteca.prestar('9786070000027', 'ana@up.edu.mx', fecha);
+  biblioteca.prestar('9786070000065', 'ana@up.edu.mx', fecha);
+  biblioteca.prestar('9786070000010', 'luis@up.edu.mx', fecha);
+  biblioteca.devolver('9786070000065');
+
+  const prestamos = biblioteca.prestamosDe('ana@up.edu.mx');
+  assert.equal(prestamos.length, 1);
+  assert.equal(prestamos[0].titulo, 'Pedro Páramo');
+  assert.deepEqual(prestamos[0].fecha, fecha);
+});
+
 test('devolver un libro lo marca como disponible', () => {
   const biblioteca = nuevaBiblioteca();
   biblioteca.prestar('9786070000027', 'ana@up.edu.mx');
