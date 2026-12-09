@@ -26,6 +26,13 @@ async function conServidor(prueba) {
   }
 }
 
+test('#3 GET /api/libros?autor= busca por autor', () =>
+  conServidor(async (llamar) => {
+    const { estado, datos } = await llamar('GET', '/api/libros?autor=borges');
+    assert.equal(estado, 200);
+    assert.deepEqual(datos.map((libro) => libro.titulo), ['Ficciones']);
+  }));
+
 test('#6 POST /api/prestamos presta el libro', () =>
   conServidor(async (llamar) => {
     const { estado } = await llamar('POST', '/api/prestamos', { isbn: ISBN, usuario: 'ana@up.edu.mx' });

@@ -58,6 +58,10 @@
         <button id="buscar">Buscar</button>
         <button id="todos" class="sec">Ver todos</button>
       </div>
+      <div class="fila">
+        <input id="autor" placeholder="Buscar por autor (prueba: «borges»)" style="flex:1">
+        <button id="buscarAutor">Buscar por autor</button>
+      </div>
       <table>
         <thead><tr><th>ISBN</th><th>Título</th><th>Autor</th><th>Estado</th><th></th></tr></thead>
         <tbody id="libros"></tbody>
@@ -148,7 +152,7 @@
       const usuario = $('usuario').value.trim();
       await api('POST', '/api/prestamos', { isbn: libro.isbn, usuario });
       avisar(`«${libro.titulo}» prestado a ${usuario}`);
-      await cargarLibros($('q').value.trim());
+      await cargarLibros();
     } catch (e) { avisar(e.message, true); }
   }
 
@@ -156,14 +160,23 @@
     try {
       const { multa } = await api('POST', '/api/devoluciones', { isbn: libro.isbn, dias: Number(dias) });
       avisar(`«${libro.titulo}» devuelto. Multa: $${multa}`);
-      await cargarLibros($('q').value.trim());
+      await cargarLibros();
     } catch (e) { avisar(e.message, true); }
   }
 
+  // La búsqueda que se está viendo ('', '?q=...' o '?autor=...'), para repetirla tras prestar o devolver.
+  let consultaActual = '';
+
+  function buscarPor(campo, valor) {
+    $(campo === 'q' ? 'autor' : 'q').value = ''; // se busca por título o por autor, no por los dos
+    cargarLibros(valor ? `?${campo}=${encodeURIComponent(valor)}` : '');
+  }
+
   // Dibuja la tabla del catálogo.
-  async function cargarLibros(q = '') {
+  async function cargarLibros(consulta = consultaActual) {
+    consultaActual = consulta;
     try {
-      const libros = await api('GET', '/api/libros' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      const libros = await api('GET', '/api/libros' + consulta);
       const cuerpo = $('libros');
       cuerpo.replaceChildren();
       if (libros.length === 0) {
@@ -195,9 +208,11 @@
     }
   }
 
-  $('buscar').onclick = () => cargarLibros($('q').value.trim());
-  $('q').onkeydown = (e) => { if (e.key === 'Enter') cargarLibros($('q').value.trim()); };
-  $('todos').onclick = () => { $('q').value = ''; cargarLibros(); };
+  $('buscar').onclick = () => buscarPor('q', $('q').value.trim());
+  $('q').onkeydown = (e) => { if (e.key === 'Enter') buscarPor('q', $('q').value.trim()); };
+  $('buscarAutor').onclick = () => buscarPor('autor', $('autor').value.trim());
+  $('autor').onkeydown = (e) => { if (e.key === 'Enter') buscarPor('autor', $('autor').value.trim()); };
+  $('todos').onclick = () => { $('q').value = ''; buscarPor('q', ''); };
   $('verIsbn').onclick = verIsbn;
   $('isbn').onkeydown = (e) => { if (e.key === 'Enter') verIsbn(); };
   cargarLibros();

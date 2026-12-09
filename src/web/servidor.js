@@ -33,9 +33,11 @@ export function crearServidor(biblioteca = new Biblioteca()) {
         return res.end(readFileSync(PAGINA));
       }
 
-      // Libros: todos, o los que tienen ?q= en el título
+      // Libros: todos, los que tienen ?q= en el título o los que tienen ?autor= en el autor
       if (req.method === 'GET' && ruta === '/api/libros') {
         const q = url.searchParams.get('q');
+        const autor = url.searchParams.get('autor');
+        if (autor) return enviar(res, 200, biblioteca.buscarPorAutor(autor));
         return enviar(res, 200, q ? biblioteca.buscarPorTitulo(q) : biblioteca.listar());
       }
 

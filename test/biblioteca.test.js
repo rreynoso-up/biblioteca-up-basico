@@ -28,6 +28,12 @@ test('#1 busca por título sin importar acentos', () => {
   assert.equal(resultado[0].titulo, 'Pedro Páramo');
 });
 
+test('#3 busca por autor sin importar mayúsculas', () => {
+  const resultado = nuevaBiblioteca().buscarPorAutor('borges');
+  assert.equal(resultado.length, 1);
+  assert.equal(resultado[0].titulo, 'Ficciones');
+});
+
 test('un libro prestado deja de estar disponible', () => {
   const biblioteca = nuevaBiblioteca();
   const total = biblioteca.disponibles().length;

@@ -42,6 +42,11 @@ export class Biblioteca {
     return this.listar().filter((libro) => normalizar(libro.titulo).includes(buscado));
   }
 
+  buscarPorAutor(texto) {
+    const buscado = normalizar(texto);
+    return this.listar().filter((libro) => normalizar(libro.autor).includes(buscado));
+  }
+
   obtener(isbn) {
     const libro = this.repo.buscarLibro(isbn);
     if (!libro) {
