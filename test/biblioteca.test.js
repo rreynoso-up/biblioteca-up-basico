@@ -35,6 +35,14 @@ test('un libro prestado deja de estar disponible', () => {
   assert.equal(biblioteca.disponibles().length, total - 1);
 });
 
+test('#5 prestar un libro ya prestado lanza error con el ISBN', () => {
+  const biblioteca = nuevaBiblioteca();
+  biblioteca.prestar('9786070000027', 'ana@up.edu.mx');
+  assert.throws(() => biblioteca.prestar('9786070000027', 'luis@up.edu.mx'), {
+    message: 'El libro ya está prestado: 9786070000027',
+  });
+});
+
 test('devolver un libro lo marca como disponible', () => {
   const biblioteca = nuevaBiblioteca();
   biblioteca.prestar('9786070000027', 'ana@up.edu.mx');

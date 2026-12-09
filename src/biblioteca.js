@@ -51,7 +51,10 @@ export class Biblioteca {
   }
 
   prestar(isbn, usuario, fecha = new Date()) {
-    this.obtener(isbn);
+    const libro = this.obtener(isbn);
+    if (libro.prestado) {
+      throw new Error(`El libro ya está prestado: ${isbn}`);
+    }
     this.repo.marcarPrestado(isbn, true);
     return this.repo.crearPrestamo({ isbn, usuario, fecha });
   }
