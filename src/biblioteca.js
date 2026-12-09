@@ -3,14 +3,14 @@ import { abrirRepositorio } from './datos/index.js';
 export const DIAS_DE_PRESTAMO = 7;
 export const MULTA_POR_DIA = 5; // pesos mexicanos
 
-const MS_POR_HORA = 1000 * 60 * 60;
+const MS_POR_DIA = 1000 * 60 * 60 * 24;
 
 /**
  * Días de atraso entre la fecha de préstamo y la de devolución,
  * descontando los días de préstamo permitidos.
  */
 export function diasDeAtraso(fechaPrestamo, fechaDevolucion, diasPermitidos = DIAS_DE_PRESTAMO) {
-  const dias = Math.floor((fechaDevolucion - fechaPrestamo) / MS_POR_HORA);
+  const dias = Math.floor((fechaDevolucion - fechaPrestamo) / MS_POR_DIA);
   return Math.max(0, dias - diasPermitidos);
 }
 

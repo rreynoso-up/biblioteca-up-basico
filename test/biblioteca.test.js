@@ -47,6 +47,18 @@ test('devolver el mismo día no genera multa', () => {
   assert.equal(calcularMulta(hoy, hoy), 0);
 });
 
+test('#4 devolver a los 3 días no genera multa', () => {
+  const prestamo = new Date('2026-11-10T10:00:00');
+  const devolucion = new Date('2026-11-13T10:00:00');
+  assert.equal(calcularMulta(prestamo, devolucion), 0);
+});
+
+test('#4 devolver a los 10 días cobra 3 días de atraso ($15)', () => {
+  const prestamo = new Date('2026-11-10T10:00:00');
+  const devolucion = new Date('2026-11-20T10:00:00');
+  assert.equal(calcularMulta(prestamo, devolucion), 15);
+});
+
 test('obtener un ISBN inexistente lanza error', () => {
   assert.throws(() => nuevaBiblioteca().obtener('0000000000000'));
 });
